@@ -1,0 +1,15 @@
+{
+  "provider": "local",
+  "loop_mode": "fresh",
+  "asset": "gada",
+  "model": "qwen3-vl-4b-local",
+  "api_base": "http://127.0.0.1:8080/v1",
+  "image_max_edge": 512,
+  "max_tokens": 1024,
+  "temperature": 0.1,
+  "model_timeout": 300,
+  "renderer": "mcp",
+  "mcp_command": ["C:/Projects/blender-refinement-loop/.venv/Scripts/mcp-for-blender.exe"],
+  "blender_port": 9877,
+  "render_timeout": 600
+}

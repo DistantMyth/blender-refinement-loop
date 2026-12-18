@@ -23,8 +23,11 @@ def load_config(path):
     configure(cfg.get('asset', 'chair'))
     if cfg.get('asset') == 'gada' and cfg.get('renderer') == 'mock':
         raise ValueError('Gada requires a real Blender renderer')
-    if cfg.get('provider') not in ('mock', 'hydrogen'):
-        raise ValueError('provider must be hydrogen or mock')
+    if cfg.get('provider') not in ('mock', 'hydrogen','local'):
+        raise ValueError('provider must be hydrogen, local, or mock')
+    if cfg.get('provider')=='local':
+        from local_model import local_endpoint
+        local_endpoint(cfg)
     if cfg['provider'] == 'mock' and cfg.get('renderer') != 'mock':
         # Mock proposal oracle is allowed with Blender to test transport and saved meshes.
         print('Mock agents: parameter oracle, not a visual quality benchmark.', flush=True)
@@ -221,6 +224,7 @@ def main():
     budget.add_argument('--iterations', type=int)
     budget.add_argument('--until-stopped', action='store_true')
     restore = sub.add_parser('restore'); restore.add_argument('--run', required=True); restore.add_argument('--revision', type=int, required=True)
+    fork=sub.add_parser('fork'); fork.add_argument('--source-run',required=True); fork.add_argument('--run',required=True)
     for name in ('status', 'stop', 'clear-stop'):
         s = sub.add_parser(name); s.add_argument('--run', required=True)
     sub.add_parser('probe')
@@ -250,6 +254,9 @@ def main():
     elif args.command == 'restore':
         from fresh_loop import restore_revision
         restore_revision(args.run, cfg, args.revision)
+    elif args.command=='fork':
+        from fork_run import fork_run
+        fork_run(args.source_run,args.run,cfg)
     elif args.command == 'probe':
         from PIL import Image, ImageDraw, ImageFont
         import tempfile

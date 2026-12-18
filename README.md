@@ -1,10 +1,10 @@
 # Blender Refinement Loop
 
-A local Python controller alternates a fresh, memoryless scrutiny agent with an improver. Every agent receives a shared written description alongside the reference image. Scrutiny inspects the current scene without prior iteration context; the improver makes up to three bounded changes and explains each one. Valid rendered changes become new revisions without an AI accept/reject gate. You decide when to stop or restore an earlier revision. Chair and ceremonial gada/mace templates are supported; this is not an arbitrary image-to-mesh system.
+A local Python controller alternates a fresh, memoryless scrutiny agent with an improver. Every agent receives a shared written description alongside the reference image. Scrutiny inspects the current scene without prior iteration context; the improver makes up to three bounded changes and explains each one. Valid rendered changes become new revisions without an AI accept/reject gate. You decide when to stop or restore an earlier revision. Authored chair/gada templates and a separate experimental from-empty primitive builder are available. This is not an unrestricted image-to-mesh system.
 
 ![Procedural gada after two improvement rounds](docs/gada-preview.png)
 
-*An actual generated example, with simplified ornaments. This is a prototype, not production-ready reconstruction.*
+*An authored procedural gada template after agent parameter edits. This is **not** the local model's from-scratch output. See the separate experiment below for that result.*
 
 ## Workflow and agent responsibilities
 
@@ -179,6 +179,29 @@ The gada includes a hammered iron head, gold ribs/bands, floral wire relief, gem
 
 Alternatively, copy `config.gada.example.json` and replace its placeholder executable paths. For continued operation, use `--until-stopped`; from another terminal use `controller.py stop --run runs\gada-bheem`. Stop is cooperative and checked between requests and before commits.
 
+## Use a local vision model
+
+The `local` provider supports a loopback OpenAI-compatible vision server such as llama.cpp. Images are attached directly; no CLI file tools or cloud inference are involved. See [LOCAL-MODEL.md](LOCAL-MODEL.md) for Windows runtime/model setup, GPU selection, configuration, and performance limits.
+
+A real RTX 4050 6 GB test completed a gada refinement round in 37.5 seconds with a sampled peak of 4,068 MiB GPU usage. The model passed its vision probe and produced a valid bounded edit. See [the measured results and quality caveats](LOCAL-MODEL-RESULTS.md); this is a small integration test, not a reconstruction-quality benchmark.
+
+Use `fork` to test another provider on an existing scene without rebuilding it or changing the original run:
+
+```powershell
+.\.venv\Scripts\python.exe controller.py --config config.local.json fork --source-run runs\gada-bheem --run runs\gada-local-qwen4b
+.\.venv\Scripts\python.exe controller.py --config config.local.json run --run runs\gada-local-qwen4b --iterations 1
+```
+
+The model, reference, parameters, and shared description are copied from the source checkpoint. The first local revision is a provenance-marked copy, not a fresh blockout.
+
+## Test creation from an empty scene
+
+The template/fork examples test editing existing geometry. To have the model choose the geometry itself, use `freeform_controller.py`, which starts with zero asset objects and executes only generic primitive operations. No chair/gada asset script is called. See [FROM-SCRATCH.md](FROM-SCRATCH.md) for the raw result and protocol/tool limitations.
+
+**Observed result:** Qwen3-VL-4B produced only three overlapping head components, failed to build the handle, and repeatedly proposed invalid or no-op changes. The earlier polished preview should not be interpreted as evidence of autonomous creation from scratch.
+
+The host provides camera/lights, generic materials, and primitive implementations. The model chooses all asset objects, dimensions, placements, and materials. Operations remain limited to three per round, with saved reports and checkpoints.
+
 ## Read the exact change reports
 
 The improver supplies one reason and predicted visible effect per operation. After trusted code applies and renders the edits, the controller records actual before/after values from its own state:
@@ -260,7 +283,7 @@ Retain the provider/CLI/model settings from your existing config. Each candidate
 
 | Field | Purpose |
 | --- | --- |
-| `provider` | `hydrogen` for live CLI, `mock` for offline tests |
+| `provider` | `hydrogen` for hosted CLI, `local` for a loopback vision server, `mock` for tests |
 | `loop_mode` | `fresh` by default, optional historical `compare` mode |
 | `asset` | `chair` by default, or `gada` |
 | `description` / `description_file` | Shared goal when initializing a run |
@@ -271,6 +294,9 @@ Retain the provider/CLI/model settings from your existing config. Each candidate
 | `blender_port` | Disposable instance port; default 9877 |
 | `blender_exe` | Blender executable for background rendering |
 | `render_timeout` | Controller-side rendering timeout, seconds |
+| `api_base` | Local provider endpoint, e.g. `http://127.0.0.1:8080/v1` |
+| `image_max_edge` | Local native-image resizing limit, default 512 |
+| `model_timeout` | Local model request timeout, default 300 seconds |
 
 Local configs, environment files, run histories, and machine-specific guides are excluded from version control. OAuth credentials remain managed by the CLI, not this repository.
 
@@ -282,12 +308,17 @@ Local configs, environment files, run histories, and machine-specific guides are
 | `fresh_loop.py` | Fresh-agent loop, reports, operator restoration |
 | `brief.py` | Shared-description persistence, validation, updates |
 | `model.py` | Fresh CLI sessions, prompts, shared description injection |
+| `local_model.py` | Stateless loopback vision requests and role-specific response schemas |
+| `fork_run.py` | Copy a committed scene/brief to a new model experiment |
+| `freeform_controller.py` | Experimental empty-scene construction loop |
+| `scene_ops.py`, `freeform_scene.py` | Counted generic geometry operations and trusted execution |
 | `core.py` | Edit validation, state storage, checksums, locks |
 | `rendering.py` | MCP, background Blender, mock renderer |
 | `asset_profiles.py` | Allowlisted assets, defaults, bounds |
 | `chair_scene.py`, `gada_scene.py` | Trusted procedural geometry/material builders |
 | `descriptions/` | Editable example briefs |
 | `setup.ps1`, `start-blender.ps1` | Windows setup and disposable instance launch |
+| `start-local-model.ps1`, `stop-local-model.ps1` | Local vision server launch and checked shutdown |
 
 The unit tests require neither Blender nor model authentication. Install dependencies in a virtual environment with `python -m pip install -r requirements.txt`, then run `python -m pytest -q`. Tests cover limits, stale revisions, exact reports, fresh context isolation, stopping, restoration, scene preservation, locks, repeated states, and description injection/persistence. GitHub Actions is configured for Windows/Linux with Python 3.11/3.14. [VALIDATION.md](VALIDATION.md) records local integration results and limitations.
 

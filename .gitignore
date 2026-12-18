@@ -6,6 +6,7 @@ config.*.json
 !config.example.json
 !config.mock.json
 !config.gada.example.json
+!config.local.example.json
 runs/
 *.blend1
 *.log
@@ -13,3 +14,6 @@ runs/
 .env.*
 LOCAL-RUN.md
 GADA-RUN.md
+models/
+*.gguf
+.local-server/

@@ -4,7 +4,7 @@ Tested on Windows on 18 December 2026.
 
 ## Verified
 
-- Python 3.14; 35 automated tests pass, including the fresh-agent loop, report validation, context isolation, stopping/restoration, and shared-description persistence/injection.
+- Python 3.14; 52 automated tests pass, covering fresh-agent loops, reports, isolation, stopping/restoration, descriptions, local-image requests, schemas, endpoint restrictions, scene forking, and generic geometry operation validation.
 - Antigravity CLI 1.6.0 installed and authenticated with Google OAuth.
 - Account model list includes `gemini-4-hydrogen-high`; runner explicitly selects it.
 - Live Hydrogen image probe correctly identified a blue background and the printed word CHAIR.
@@ -41,3 +41,11 @@ The CLI and MCP versions are recorded because both integrations can change. CLI 
 ## Shared-description support
 
 Descriptions can be supplied inline, from UTF-8 files, or from config. New runs pin the text in description.txt. An existing run's brief can be updated under the run lock without changing its scene, parameters, revision pointer, or candidate history. Tests verify injection into every role, persistence across config changes, nonempty/size validation, config-relative file resolution, and Windows UTF-8 BOM support. The existing gada received a saved description without resetting its model.
+
+## Local model integration
+
+Qwen3-VL-4B-Instruct (Q4_K_M language weights, Q8_0 projector) ran through llama.cpp b13435 on the RTX 4050 Laptop GPU using Vulkan. The native-image probe passed. One fresh-scrutiny/improver/fresh-scrutiny round applied head_radius 1.11 → 1.05 on a byte-identical fork of the saved gada. Wall time was 37.5 seconds; sampled total GPU-memory peak was 4,068 MiB. Warm decode speed was about 57 tokens/second. Shared descriptions, bounded edits, reports, and original-scene preservation were retained. See LOCAL-MODEL-RESULTS.md for timings, configuration, and the observed limits of the model's visual rationale.
+
+## Separate from-empty-scene test
+
+The local model was then tested with no asset geometry, using a generic primitive renderer and object-operation schema. The saved initial scene validates zero mesh objects. Across construction attempts and retries, one three-object scene was applied; it resembles a crude head/bowl and omits the gada handle. The model repeatedly returned invalid metadata, invalid profiles, unchanged replacements, and claims of ornaments absent from its operations. Revision metadata is now constrained by the protocol schema. A simplified primitive retry did not resolve spatial assembly failures. No manual asset geometry was supplied. See FROM-SCRATCH.md for the exact counts, raw result, and interface limitations.

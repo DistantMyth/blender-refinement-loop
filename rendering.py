@@ -32,7 +32,7 @@ class Renderer:
         self.mode = config.get('renderer', 'mcp')
 
     def build(self, params, out):
-        script = Path(__file__).with_name({'chair':'chair_scene.py','gada':'gada_scene.py'}[self.config.get('asset','chair')]).resolve()
+        script = Path(__file__).with_name({'chair':'chair_scene.py','gada':'gada_scene.py','freeform':'freeform_scene.py'}[self.config.get('asset','chair')]).resolve()
         out = Path(out).resolve()
         out.mkdir(parents=True, exist_ok=True)
         atomic_json(out/'parameters.json', params)
