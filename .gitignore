@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+config.json
+config.*.json
+!config.example.json
+!config.mock.json
+!config.gada.example.json
+runs/
+*.blend1
+*.log
+.env
+.env.*
+LOCAL-RUN.md
+GADA-RUN.md

@@ -1,0 +1,12 @@
+{
+  "provider": "hydrogen",
+  "loop_mode": "fresh",
+  "asset": "gada",
+  "description_file": "descriptions/gada.txt",
+  "cli_exe": "C:/Users/YOUR_NAME/AppData/Local/agy/bin/agy.exe",
+  "model": "gemini-4-hydrogen-high",
+  "renderer": "mcp",
+  "mcp_command": ["C:/Projects/blender-refinement-loop/.venv/Scripts/mcp-for-blender.exe"],
+  "blender_port": 9877,
+  "render_timeout": 600
+}
